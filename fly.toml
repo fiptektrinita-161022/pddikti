@@ -1,0 +1,38 @@
+app = "pddikti-andikadevs"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "3000"
+  UPSTREAM_BASE_URL = "https://pddikti.kemdiktisaintek.go.id/api"
+  UPSTREAM_TIMEOUT_MS = "15000"
+  SOLVER_ENABLED = "true"
+  SOLVER_URL = "http://pddikti-flaresolverr.internal:8191/v1"
+  CONFIG_STORE_PATH = "/data/runtime-config.json"
+  CREDIT_LINE = "Data © PDDikti"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "10s"
+  grace_period = "15s"
+  method = "GET"
+  path = "/api/"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[mounts]
+  source = "pddikti_data"
+  destination = "/data"
